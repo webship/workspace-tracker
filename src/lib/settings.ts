@@ -34,9 +34,19 @@ export interface TrackerSettings {
   outsiderItems: 'analyze' | 'refuse';
   /** Requests are opened as drafts. */
   draft: boolean;
+  /** What the owner calls one item and several (`labels: { item, items }`), each '' for the provider's own word. */
+  noun: { one: string; many: string };
 }
 
 const configured = (v: unknown) => { const s = String(v == null ? '' : v).trim(); return s && s !== 'CHANGE_ME' ? s : ''; };
+/**
+ * A text the owner may write in each language (`{ en: ticket, ar: تذكرة }`): a dashboard that speaks more than
+ * English hands the plugin its English text; an older one hands the map, and its English is taken here.
+ */
+export const englishOf = (v: unknown): string => {
+  if (v && typeof v === 'object' && !Array.isArray(v)) return configured((v as Record<string, unknown>).en);
+  return configured(v);
+};
 const list = (v: unknown) => (Array.isArray(v) ? v.map((x) => String(x || '').trim()).filter((x) => x && x !== 'CHANGE_ME') : []);
 
 /** The tracker settings from a plugin's settings object (`block` names the sub-key, or '' for the top). */
@@ -56,9 +66,10 @@ export function readTrackerSettings(all: Record<string, any>, block = ''): Track
     commentsFrom: s.comments_from === 'all' ? 'all' : s.comments_from === 'none' ? 'none' : 'members',
     outsiderItems: s.outsider_items === 'refuse' ? 'refuse' : 'analyze',
     draft: String(s.draft) !== 'false',
+    noun: { one: englishOf(s.labels && s.labels.item), many: englishOf(s.labels && s.labels.items) },
   };
 }
 
 /** The settings keys, for a plugin's template and its labels (dotted under the block when there is one). */
 export const SETTINGS_KEYS = ['allow_writes', 'max_agents', 'default_scope', 'scopes', 'account', 'work_in', 'sandbox',
-  'network_domains', 'allow_web', 'comments_from', 'outsider_items', 'draft'];
+  'network_domains', 'allow_web', 'comments_from', 'outsider_items', 'draft', 'labels'];

@@ -34,6 +34,7 @@ import { readTrackerSettings } from './lib/settings';
 import type { TrackerSettings } from './lib/settings';
 import { findSpec, isInside, outsiderOf, readSpecYml, setSpecFields, specsDir, writeSnapshot } from './lib/spec';
 import { cap, oneLine, reveal, shq, slug, tokensIn, withArticle } from './lib/text';
+import { addCatalogs } from './i18n';
 
 export * from './provider';
 export { auditWrite } from './lib/audit';
@@ -74,6 +75,7 @@ const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const stamp = (d = new Date()) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 
 export function registerTracker(api: PluginApi, p: TrackerProvider, options: TrackerOptions = {}): TrackerHandle {
+  addCatalogs(api);
   const lib = api.lib;
   const { esc } = lib;
   const icon = (name: string, ratio = 0.8) => (typeof lib.iconHtml === 'function' ? lib.iconHtml(name, ratio) : '');
@@ -84,7 +86,11 @@ export function registerTracker(api: PluginApi, p: TrackerProvider, options: Tra
   const roles = rolesReader(lib);
   const ts = () => readTrackerSettings(api.settings.read() || {}, options.settingsBlock || '');
   const caps = p.capabilities;
-  const N = p.noun;
+  // The owner's words for the items (labels: item, items), else the provider's.
+  const N = {
+    get one(): string { return ts().noun.one || p.noun.one; },
+    get many(): string { return ts().noun.many || p.noun.many; },
+  };
   const reqNoun = caps.requestNoun || 'pull request';
   // A tracker that is not a forge opens no request: the project's forge menu does, when its remote is on a forge.
   const opensRequest = caps.request === 'open' && typeof p.openRequest === 'function';

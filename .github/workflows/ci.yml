@@ -34,7 +34,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # The core's string extractor, for the test that fails on a hard-coded string a person reads.
+      - uses: actions/checkout@v7
+        with:
+          repository: webship/workspace
+          ref: '1.0.x'
+          path: .core
+          sparse-checkout: core/workspace-app/i18n-extract.mts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - run: npm test
+        env:
+          WORKSPACE_APP: .core/core/workspace-app
       - name: every shell script parses
         run: |
           git ls-files -z '*.sh' | xargs -0 -r -n1 bash -n
