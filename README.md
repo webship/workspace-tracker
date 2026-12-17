@@ -1,5 +1,9 @@
 # @webship.co/workspace-tracker
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship.co/workspace-tracker) · [GitHub](https://github.com/webship/workspace-tracker) · [Issues](https://github.com/webship/workspace-tracker/issues) · [Releases](https://github.com/webship/workspace-tracker/releases) · [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x)
+<!-- links:end -->
+
 The tracker family's shared base for [Webship Workspace](https://github.com/webship/workspace) plugins. A person picks a
 ticket, a task or a work item of a service (GitHub issues, GitLab work items, an open-source tracker). The dashboard reads
 it once, as data, into a spec. The workspace's AI CLI (the core's `author` role, Claude Code by default) works it on a branch
@@ -7,6 +11,14 @@ of the project in a screen session the person watches. The person decides what g
 a comment, each a click after a preview, only when writes are on. Nothing is merged, closed, deployed or released.
 
 The design, with the review folded in: [#1](https://github.com/webship/workspace-tracker/issues/1).
+
+## Install
+
+```bash
+npm install @webship.co/workspace-tracker
+```
+
+In a member plugin of the family, as a dependency. A workspace gets it with that plugin: `bash core/scripts/plugins.sh --require <plugin> --with-needs`.
 
 ## Use it in a plugin
 
